@@ -1,0 +1,109 @@
+---
+title: Use the docs with AI
+description: Connect Cursor, Claude Code, VS Code, and other AI tools to the OpenCard docs through the MCP server at developers.opencard.io/mcp, or load the docs as plain text.
+---
+
+Your AI coding tool can search and read these docs while it writes your integration. Connect it once to the OpenCard docs MCP server:
+
+```
+https://developers.opencard.io/mcp
+```
+
+No account, API key, or sign-in needed.
+
+---
+
+## Cursor
+
+<div className="flex flex-wrap gap-3 mt-3 mb-3">
+  <a href="cursor://anysphere.cursor-deeplink/mcp/install?name=opencard&config=eyJ1cmwiOiJodHRwczovL2RldmVsb3BlcnMub3BlbmNhcmQuaW8vbWNwIn0=" className="oc-btn-primary">Add to Cursor</a>
+</div>
+
+The button opens Cursor and asks you to confirm the install. To add it by hand, put this in `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "opencard": {
+      "url": "https://developers.opencard.io/mcp"
+    }
+  }
+}
+```
+
+---
+
+## Claude Code
+
+Claude Code runs in the terminal, so there is no install button. Run this once:
+
+```bash
+claude mcp add --transport http opencard https://developers.opencard.io/mcp
+```
+
+Check that it is connected:
+
+```bash
+claude mcp list
+```
+
+---
+
+## VS Code
+
+<div className="flex flex-wrap gap-3 mt-3 mb-3">
+  <a href="https://vscode.dev/redirect/mcp/install?name=opencard&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fdevelopers.opencard.io%2Fmcp%22%7D" className="oc-btn-secondary">Add to VS Code</a>
+</div>
+
+Or create `.vscode/mcp.json` in your project:
+
+```json
+{
+  "servers": {
+    "opencard": {
+      "type": "http",
+      "url": "https://developers.opencard.io/mcp"
+    }
+  }
+}
+```
+
+---
+
+## Other tools
+
+| Tool | How to connect |
+|------|----------------|
+| **Claude** (web and desktop) | Settings → Connectors → **Add custom connector**. Name `OpenCard`, URL `https://developers.opencard.io/mcp` |
+| **Codex CLI** | Add `[mcp_servers.opencard]` with `url = "https://developers.opencard.io/mcp"` to `~/.codex/config.toml` |
+| **Anything else** | Any MCP client that supports remote HTTP servers — give it the URL above |
+
+---
+
+## What the AI can do
+
+| | |
+|---|---|
+| **Search** | Find the pages that answer a question |
+| **Read** | Open full pages and the OpenAPI specs |
+| **Report** | Tell us when a page is wrong or unclear |
+
+<Note>
+  The server covers these **docs only**. It does not call the OpenCard API and has no access to your account, credentials, or data.
+</Note>
+
+Then ask in plain language, for example:
+
+- *"Using the OpenCard docs, build a webhook endpoint that passes the challenge and handles `card.transaction.cleared`."*
+- *"Which scopes do I need to create a TPA and add signatories?"*
+- *"Write the calls to onboard a customer in the right order."*
+
+---
+
+## Without MCP
+
+| | |
+|---|---|
+| **One page** | Use **Copy page** at the top of any page, or add `.md` to its URL — e.g. `/ems/card-holders.md` |
+| **Page index** | [developers.opencard.io/llms.txt](https://developers.opencard.io/llms.txt) |
+| **Everything in one file** | [developers.opencard.io/llms-full.txt](https://developers.opencard.io/llms-full.txt) |
