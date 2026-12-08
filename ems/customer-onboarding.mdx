@@ -5,7 +5,7 @@ description: Full EMS customer onboarding in the order the API expects — billi
 
 This is the **end-to-end path** for connecting one of your clients to OpenCard. Everything lives in the Application API — no embed plugin required.
 
-If you just want to run it once with curl, start with the [Quickstart](/getting-started/quickstart). This page is the same flow written as an integration guide: what to build in your product, which call to make, what to store, and what breaks if a step is skipped.
+If you just want to run it once with curl, start with the [Quickstart](/ems/quickstart). This page is the same flow written as an integration guide: what to build in your product, which call to make, what to store, and what breaks if a step is skipped.
 
 ---
 
@@ -88,7 +88,7 @@ Steps 0 is once per account. Steps 1–8 are repeated **per client**.
 
     `GET /accounts/{accountId}/publicrecords?country=SE&organization_number=…`
 
-    → [TPA flow — check who can sign](/ems/tpa-flow#step-2-check-who-can-sign-recommended) · API: [Lookup company signing combinations](/api-reference/ems/public-records/lookup-company-signing-combinations)
+    → [TPA flow — check who can sign](/ems/tpa-flow#step-2-check-who-can-sign-recommended) · API: [Lookup company signing combinations](/api-reference/ems/public-records/lookup-company-+-signing-combinations)
   </Step>
 
   <Step title="Create the TPA">

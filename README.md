@@ -15,9 +15,8 @@ Opens local docs preview at `http://localhost:3000`.
 
 ```
 docs.json              # Mintlify navigation + theme
-introduction/          # Welcome, how it works, glossary
-getting-started/       # Register, auth, quickstart
-ems/                   # EMS integration guides
+introduction/          # General: about, how it works, get access, environments, glossary
+ems/                   # EMS guides — incl. register, authentication, quickstart
 card-issuers/          # Issuer integration guides
 receipt-providers/     # Receipt provider guides
 api-reference/

@@ -1,103 +1,90 @@
 ---
 title: How OpenCard works
-description: The OpenCard hierarchy — account, billing, organization, card holder, transaction, TPA — and how events flow from card issuer to your EMS webhook endpoint.
+description: How card issuers, receipt providers, and Expense Management Systems connect through OpenCard — consent, setup, and what happens on every card purchase.
 ---
 
-## The hierarchy (memorize this)
+OpenCard sits in the middle of three kinds of partners. Each one integrates with **OpenCard only** — not with the others.
 
-```
-Account          ← you (the EMS partner)
-├── Billing      ← invoice recipient; orgs with same billing_id = one line on YOUR OpenCard invoice
-└── Organization ← your end-client company
-    ├── billing_id → which billing profile (invoice line roll-up) this org belongs to
-    ├── Webhook    ← where events get POSTed
-    ├── CardHolder ← employee whose card data you want
-    │   └── Card ← actual credit card (managed by issuer)
-    │       └── Transaction
-    │           └── TransactionState (authorized → cleared → invoiced)
-    └── TPA        ← legal agreement (signed by client's authorized signatories)
-```
+| Partner | Sends to OpenCard | Gets from OpenCard |
+|---------|-------------------|--------------------|
+| 💳 **Card issuer** | Cards and transaction states | Signed TPAs from customers |
+| 🧾 **Receipt provider** | Digital receipts | Match requests for receiptable transactions |
+| 🏢 **Expense Management System (EMS)** | Customers and card holders | Webhooks — transactions, receipts, VAT, line items |
 
-**Account** = your OpenCard partner account. One per EMS.
+---
 
-**Billing** = invoice recipient for **your** OpenCard bill. Organizations that share a `billing_id` are rolled up as **one line** on that invoice (not separate invoices per org). Example: three orgs with `billing_id: 1` → one combined line to your finance team. → [Billing](/ems/model/billing)
-
-**Organization** = one of your customers. You set `reference_id` to your internal client ID. Most EMSs map 1:1 (one org per client), but you can split one client into multiple orgs if you need different webhook configs or card type filters. → [Organization](/ems/model/organization)
-
-**Card Holder** = a person. You set `reference_id` to your internal user ID and provide an email. They sign the PDPC with eID before transactions flow. → [Card holder](/ems/model/card-holder) · [Onboarding](/ems/card-holders)
-
-**TPA** (Transaction Processing Authorization) = legal doc the client's signatories sign saying "yes, our card data can flow to this EMS via OpenCard." → [TPA](/ems/model/tpa)
-
-**PDPC** (Personal Data Processing Consent) = GDPR consent the individual cardholder signs saying "yes, my transactions can be shared."
-
-## Two legal docs, two audiences
-
-| Doc | Who signs | How | Purpose |
-|-----|-----------|-----|---------|
-| **TPA** | Company's authorized signatories (CEO, board, etc.) | eID **sign** mode — they sign the actual legal document | Company-level permission |
-| **PDPC** | Individual cardholder (employee) | eID **auth** mode — identity verification + consent checkbox | Person-level GDPR consent |
-
-OpenCard handles all of this. You provide an email — we send the link, they sign with eID.
-
-## The full onboarding sequence
+## The flow
 
 ```mermaid
-flowchart TD
-    A[1. Register account] --> B[2. Create OAuth client]
-    B --> C[3. Enable payment products on account]
-    C --> D[4. Create billing profile]
-    D --> E[5. Create TPA for client]
-    E --> F[6. Add TPA signatories]
-    F --> G[7. They sign with eID]
-    G --> K[TPA fully signed → tpa.signed webhook]
-    K --> L[8. Create organization + billing_id]
-    L --> M[9. Configure webhook]
-    M --> N[10. Create card holders]
-    N --> O[11. Cardholders get PDPC email]
-    O --> P[12. They sign PDPC with eID]
-    P --> Q[13. Transactions start flowing]
+sequenceDiagram
+    participant Issuer as Card issuer
+    participant OC as OpenCard
+    participant RP as Receipt provider
+    participant EMS as EMS
+
+    Note over Issuer,EMS: Setup — once per customer
+    EMS->>OC: Customer signs TPA (eID)
+    OC->>Issuer: Signed TPA
+    Issuer->>OC: Cards
+    EMS->>OC: Card holders — each signs consent (eID)
+
+    Note over Issuer,EMS: Runtime — every purchase
+    Issuer->>OC: Transaction states
+    OC->>EMS: Transaction webhooks
+    OC->>RP: Match request
+    RP->>OC: Receipt
+    OC->>EMS: Receipt, VAT, line items
 ```
 
-Step-by-step for EMS integrators (APIs, phases, checklist) → [Customer onboarding](/ems/customer-onboarding)
+---
 
-## Runtime: what happens on a purchase
+## Consent first
 
-1. **Cardholder buys coffee** ☕
-2. **Issuer** sends `authorized` transaction state to OpenCard
-3. OpenCard normalizes the data, checks org/webhook config
-4. **Your webhook** gets `card.transaction.authorized` within seconds
-5. If merchant is receipt-enabled → OpenCard requests receipt match
-6. 3–5 days later issuer sends `cleared` state
-7. Your webhook gets `card.transaction.cleared` — **this is the accounting truth**
-8. Maybe `receipt.fetched`, `transaction.true.vat`, `transaction.line_items` follow
+No card data moves until both the company and the employee have said yes. OpenCard runs both signings with eID.
 
-## What you build vs what OpenCard builds
+| Doc | Who signs | Purpose |
+|-----|-----------|---------|
+| **TPA** — Transaction Processing Authorization | The customer company's authorized signatories | Company-level permission for card data to flow from the issuer to the EMS |
+| **PDPC** — Personal Data Processing Consent | The individual card holder (employee) | Person-level GDPR consent to share their transactions |
 
-| You build | OpenCard builds |
-|-----------|-----------------|
-| Webhook endpoint + event handlers | Legal signing flows (TPA + PDPC) |
-| Org/cardholder CRUD in your UI | eID signing flows |
-| Map `reference_id` to your DB | Issuer communication |
-| Transaction UI in your expense app | Receipt matching orchestration |
-| | Webhook delivery + retry + logs |
+The EMS starts both. The issuer receives the signed TPA and starts delivering for that customer.
 
-## Reference IDs — your best friend
+---
 
-Every organization and card holder has a `reference_id` **you define**. Put your internal ID there. Every webhook payload includes it. Zero lookup tables needed.
+## What happens on a purchase
 
-```json
-{
-  "card_holder": { "reference_id": "user_48291" },
-  "organization": { "reference_id": "client_acme_corp" }
-}
-```
+1. A card holder pays with their card ☕
+2. The **issuer** sends an `authorized` transaction state to OpenCard
+3. OpenCard normalizes it and links it to the card and the TPA
+4. The **EMS** gets `card.transaction.authorized` on its webhook within seconds
+5. If the merchant has digital receipts, OpenCard sends a match request to the **receipt provider**
+6. The receipt provider posts the receipt back — the EMS gets `receipt.fetched`, `transaction.true.vat`, and `transaction.line.items`
+7. 3–5 days later the issuer sends `cleared` — the EMS gets `card.transaction.cleared`, the final amount
+8. For credit cards, `invoiced` follows when the purchase lands on the card invoice
 
-Map straight to your DB. Done. 🎯
+---
 
-## Client already has another transaction feed?
+## Who builds what
 
-Common during rollout. Your client enables OpenCard with the issuer — they do not have to disable an existing connection first, and you are not responsible for that. If they want one feed only, the client coordinates with the issuer.
+| | Builds |
+|---|--------|
+| **Card issuer** | TPA intake, card registry sync, transaction state delivery |
+| **Receipt provider** | Receipt collection, match handling, signed callback to OpenCard |
+| **EMS** | Webhook endpoint, customer and card holder onboarding in its own product |
+| **OpenCard** | eID signing, normalization and matching, receipt / VAT / line item extraction, webhook delivery with retries and logs |
 
-OpenCard sends **`authorized`** events (many other integrations do not) and replays history on **`card_holder.identified`**. Deduplicate **`cleared`** events with `card_issuer_reference` when merging with your existing store.
+---
 
-→ [Current card issuer integration](/ems/current-card-issuer-integration)
+## Go deeper
+
+<CardGroup cols={3}>
+  <Card title="Expense Management Systems" icon="building" href="/ems/how-it-works">
+    Hierarchy, onboarding sequence, and reference IDs.
+  </Card>
+  <Card title="Card Issuers" icon="credit-card" href="/card-issuers/issuer-integration">
+    TPA delivery, cards, and transaction states.
+  </Card>
+  <Card title="Receipt Providers" icon="store" href="/receipt-providers/how-it-works">
+    Match requests and receipt callbacks.
+  </Card>
+</CardGroup>

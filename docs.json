@@ -50,7 +50,7 @@
     },
     {
       "source": "/ems/data-model",
-      "destination": "/introduction/how-it-works"
+      "destination": "/ems/how-it-works"
     },
     {
       "source": "/ems/billing",
@@ -62,14 +62,26 @@
     },
     {
       "source": "/ems/data-model/:slug*",
-      "destination": "/introduction/how-it-works"
+      "destination": "/ems/how-it-works"
+    },
+    {
+      "source": "/getting-started/register",
+      "destination": "/ems/register"
+    },
+    {
+      "source": "/getting-started/authentication",
+      "destination": "/ems/authentication"
+    },
+    {
+      "source": "/getting-started/quickstart",
+      "destination": "/ems/quickstart"
     }
   ],
   "navbar": {
     "primary": {
       "type": "button",
       "label": "Get API Access",
-      "href": "https://sandbox-api.opencard.io/register"
+      "href": "https://developers.opencard.io/introduction/get-access"
     }
   },
   "api": {
@@ -101,17 +113,10 @@
               "introduction/index",
               "introduction/welcome",
               "introduction/how-it-works",
+              "introduction/get-access",
               "introduction/environments",
               "introduction/glossary",
               "introduction/use-with-ai"
-            ]
-          },
-          {
-            "group": "First integration",
-            "pages": [
-              "getting-started/register",
-              "getting-started/authentication",
-              "getting-started/quickstart"
             ]
           }
         ]
@@ -122,7 +127,16 @@
           {
             "group": "EMS Integration",
             "pages": [
-              "ems/index"
+              "ems/index",
+              "ems/how-it-works"
+            ]
+          },
+          {
+            "group": "Get started",
+            "pages": [
+              "ems/register",
+              "ems/authentication",
+              "ems/quickstart"
             ]
           },
           {

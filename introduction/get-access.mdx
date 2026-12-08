@@ -1,0 +1,50 @@
+---
+title: Get access
+description: How to get OpenCard credentials — Expense Management Systems register a sandbox account themselves; card issuers and receipt providers receive credentials from OpenCard.
+---
+
+How you get access depends on who you are.
+
+| You are... | Access | You get |
+|------------|--------|---------|
+| 🏢 **Expense Management System** | **Self-service** — register a sandbox account | An account, an admin user, and OAuth clients you create yourself |
+| 💳 **Card issuer** | **From OpenCard** — contact us | `client_id`, `client_secret`, your `{slug}`, and scopes |
+| 🧾 **Receipt provider** | **From OpenCard** — contact us | A shared client secret for signing callbacks |
+
+---
+
+## Expense Management Systems
+
+Sandbox is free and instant.
+
+1. Register at [sandbox-api.opencard.io/register](https://sandbox-api.opencard.io/register)
+2. Create an OAuth client in the dashboard
+3. Follow the quickstart
+
+→ [Register & Setup](/ems/register) · [Authentication](/ems/authentication) · [Quickstart](/ems/quickstart)
+
+Production requires a completed sandbox integration, a security review, and a partnership agreement. Email **support@opencard.io** when you're ready.
+
+---
+
+## Card issuers
+
+There is no self-registration. Email **support@opencard.io** with:
+
+- Your legal name
+- Expected markets (SE, NO, DK, FI)
+- A technical contact for OAuth credentials and `{slug}` assignment
+
+OpenCard sends you credentials for the Issuer API. Sandbox and production use separate credentials.
+
+→ [Onboarding](/card-issuers/issuer-integration/onboarding) · [Authentication](/card-issuers/issuer-integration/authentication)
+
+Digital receipts on `receipts.opencard.io` is a separate product with its own credentials — ask for them in the same email. → [Digital receipts](/card-issuers/digital-receipts)
+
+---
+
+## Receipt providers
+
+There is no self-registration. Email **support@opencard.io** to become a receipt provider partner. During onboarding you receive the shared client secret used to sign every callback.
+
+→ [Receipt provider integration](/receipt-providers) · [Callback delivery](/receipt-providers/callback-delivery)

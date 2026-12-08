@@ -1,51 +1,44 @@
 ---
 title: About OpenCard
-description: What OpenCard is, who uses it — EMS, card issuers, receipt providers — and what transaction, receipt, VAT, and environmental data lands in your webhooks.
+description: What OpenCard is and who integrates with it — Expense Management Systems, card issuers, and receipt providers — and which card, receipt, and VAT data flows through.
 ---
 
-OpenCard is the pipe between card programs and your app — transactions, receipts, VAT, line items, and environmental impact, pushed to your webhook as stuff happens.
+OpenCard is the pipe between card programs and expense systems. Card issuers send transactions in, receipt providers add digital receipts, and Expense Management Systems get it all pushed to a webhook as it happens.
 
 No polling. No scraping PDFs.
 
 ## Who are you?
 
-| You are... | Go here | What you do |
-|------------|---------|-------------|
-| 🏢 **Expense Management System** | [Quickstart](/getting-started/quickstart) | Create orgs, card holders, webhooks. Receive transaction events. |
-| 💳 **Card issuer / bank** | [Card Issuers](/card-issuers) | Deliver transactions via the Issuer API, or fetch digital receipts via `receipts.opencard.io`. |
-| 🧾 **Receipt provider** | [Receipt Providers](/receipt-providers) | Collect receipts, deliver to OpenCard for Expense Management System enrichment. |
+| You are... | Go here | What you do | How you get access |
+|------------|---------|-------------|--------------------|
+| 🏢 **Expense Management System** | [EMS](/ems) | Onboard customers and card holders. Receive transaction events. | Register yourself |
+| 💳 **Card issuer / bank** | [Card Issuers](/card-issuers) | Deliver cards and transactions via the Issuer API, or fetch digital receipts via `receipts.opencard.io`. | From OpenCard |
+| 🧾 **Receipt provider** | [Receipt Providers](/receipt-providers) | Collect receipts and deliver them to OpenCard. | From OpenCard |
+
+→ [Get access](/introduction/get-access)
 
 ## The 30-second version
 
 ```mermaid
-sequenceDiagram
-    participant Bank as Card Program
-    participant OC as OpenCard
-    participant You as Your Expense Management System
-
-    Note over You,OC: Setup (once per client)
-    You->>OC: Create billing profile (invoice recipient + line roll-up)
-    You->>OC: Create TPA + signatories sign with eID
-    You->>OC: Create organization + webhook (linked to billing)
-    You->>OC: Create card holders
-
-    Note over Bank,You: Runtime (every purchase)
-    Bank->>OC: transaction data
-    OC->>You: webhook card.transaction.*
+flowchart LR
+    Issuer[Card issuers] -->|cards + transactions| OC[OpenCard]
+    RP[Receipt providers] -->|digital receipts| OC
+    Env[Environmental impact providers] -->|CO₂ data| OC
+    OC -->|webhooks| EMS[Expense Management Systems]
 ```
 
-## What you get pushed to your webhook
+Each partner integrates only with OpenCard. OpenCard matches everything to the right purchase, card holder, and customer.
 
-- `card.transaction.authorized` — purchase just happened
-- `card.transaction.cleared` — settled, use for accounting
-- `card.transaction.deleted` — auth reversed
-- `card.transaction.invoiced` — has invoice number
-- `receipt.fetched` — digital receipt URL
-- `transaction.true.vat` — correct VAT from merchant
-- `transaction.line.items` — purchase line items
-- `card_holder.*` — lifecycle events
-- `tpa.signed` — legal agreement done
+## What flows through
+
+| Data | Comes from | Reaches the EMS as |
+|------|------------|--------------------|
+| **Transactions** | Card issuers | `card.transaction.authorized`, `.cleared`, `.deleted`, `.invoiced` |
+| **Digital receipts** | Receipt providers | `receipt.fetched` |
+| **True VAT and line items** | Receipt providers | `transaction.true.vat`, `transaction.line.items` |
+| **Environmental impact** | Environmental impact providers | `environmental.impact.*` |
+| **Consent status** | OpenCard's eID signing | `tpa.signed`, `card_holder.*` |
 
 ## Next step
 
-→ **[Quickstart](/getting-started/quickstart)** — full walkthrough from register to first webhook.
+→ **[How OpenCard works](/introduction/how-it-works)** — consent, setup, and what happens on every purchase.

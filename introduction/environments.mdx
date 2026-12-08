@@ -1,14 +1,34 @@
 ---
 title: Environments
-description: Compare OpenCard sandbox and production environments — API base URLs, OAuth token endpoints, signing pages, and registration links for each isolated universe.
+description: OpenCard sandbox and production environments — API base URLs, OAuth token endpoints, and the API path each partner type uses.
 ---
 
 | | 🧪 Sandbox | 🚀 Production |
 |---|------------|---------------|
 | **API base** | `https://sandbox-api.opencard.io` | `https://api.opencard.io` |
-| **Application API** | `.../api/v1/application` | `.../api/v1/application` |
 | **OAuth token** | `.../oauth/token` | `.../oauth/token` |
+
+Everything is isolated — credentials, data, webhook secrets, signed documents. Separate universes.
+
+---
+
+## Your API
+
+| You are... | API | Path on the API base |
+|------------|-----|----------------------|
+| 🏢 **Expense Management System** | Application API | `/api/v1/application` |
+| 💳 **Card issuer** | Issuer API | `/api/v1/issuers/{slug}` |
+| 🧾 **Receipt provider** | Callback API | `/api/v1/service/marcet/callback/{referenceId}` |
+
+Digital receipts for card issuers run on a separate host: `https://receipts.opencard.io`.
+
+---
+
+## EMS only
+
+| | 🧪 Sandbox | 🚀 Production |
+|---|------------|---------------|
 | **Register** | [sandbox-api.opencard.io/register](https://sandbox-api.opencard.io/register) | [api.opencard.io/register](https://api.opencard.io/register) |
 | **Signing pages** | `sandbox-api.opencard.io/accounts/.../sign/...` | `api.opencard.io/accounts/.../sign/...` |
 
-Everything is isolated — credentials, data, webhook secrets, signed documents. Separate universes.
+Card issuers and receipt providers receive credentials from OpenCard → [Get access](/introduction/get-access)
